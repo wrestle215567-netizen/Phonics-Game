@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Phonics Fun">
+<title>Phonics Fun</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #1D9E75; --green-light: #E1F5EE; --green-dark: #085041;
+    --blue: #378ADD; --blue-light: #E6F1FB; --blue-dark: #0C447C;
+    --coral: #D85A30; --coral-light: #FAECE7; --coral-dark: #712B13;
+    --gold: #BA7517; --gold-light: #FAEEDA; --gold-dark: #633806;
+    --ok-bg: #EAF3DE; --ok-text: #27500A; --ok-border: #97C459;
+    --bad-bg: #FCEBEB; --bad-text: #791F1F; --bad-border: #F09595;
+    --bg: #FDFCF8;
+    --card: #FFFFFF;
+    --text: #1a1a1a;
+    --text-muted: #6b6860;
+    --border: rgba(0,0,0,0.1);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+
+  #app { max-width: 520px; margin: 0 auto; padding: 16px 16px 32px; }
+
+  /* Header */
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0 16px;
+  }
+  .app-title { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+  .app-title span { color: var(--green); }
+
+  /* Level selector */
+  .level-bar { display: flex; gap: 8px; margin-bottom: 14px; }
+  .lvl-btn {
+    flex: 1; padding: 10px 6px 8px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px; font-weight: 700;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    cursor: pointer; color: var(--text-muted);
+    line-height: 1.3; text-align: center;
+    transition: all 0.15s;
+  }
+  .lvl-btn .sub { font-weight: 400; font-size: 11px; display: block; margin-top: 2px; }
+  .lvl-btn.active-1 { border-color: var(--green); color: var(--green-dark); background: var(--green-light); }
+  .lvl-btn.active-2 { border-color: var(--blue); color: var(--blue-dark); background: var(--blue-light); }
+  .lvl-btn.active-3 { border-color: var(--coral); color: var(--coral-dark); background: var(--coral-light); }
+
+  /* Mode tabs */
+  .mode-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+  .mt {
+    flex: 1; padding: 8px 4px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px; font-weight: 700;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    cursor: pointer; color: var(--text-muted);
+    transition: all 0.15s;
+  }
+  .mt.active { border-color: var(--blue); color: var(--blue-dark); background: var(--blue-light); }
+
+  /* Score bar */
+  .score-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+  .sc {
+    flex: 1; background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 6px; text-align: center;
+    font-size: 11px; font-weight: 700;
+    color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .sc span { display: block; font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; margin-top: 1px; }
+
+  /* Progress */
+  .prog {
+    height: 6px; border-radius: 3px;
+    background: var(--border); margin-bottom: 14px; overflow: hidden;
+  }
+  .prog-fill { height: 100%; border-radius: 3px; transition: width 0.4s ease; }
+  .fill-1 { background: var(--green); }
+  .fill-2 { background: var(--blue); }
+  .fill-3 { background: var(--coral); }
+
+  /* Word card */
+  .word-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 16px 16px;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  .emoji { font-size: 56px; line-height: 1; margin-bottom: 8px; }
+  .hint { font-size: 14px; color: var(--text-muted); font-weight: 600; margin-bottom: 12px; }
+
+  /* Letter boxes */
+  .word-row { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .lb {
+    min-width: 42px; height: 50px; padding: 0 8px;
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 800;
+    border: 2px solid var(--border);
+    background: #F5F4F0;
+    color: var(--text);
+    transition: all 0.2s;
+  }
+  .lb.ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+  .lb.bad { background: var(--bad-bg); color: var(--bad-text); border-color: var(--bad-border); }
+
+  /* Big word display (blends) */
+  .big-word {
+    font-size: 30px; font-weight: 800;
+    letter-spacing: 2px; margin: 6px 0 10px;
+    color: var(--text);
+  }
+  .big-word .blank-part { color: var(--text-muted); }
+
+  /* Story text */
+  .story-text {
+    font-size: 18px; line-height: 1.9;
+    color: var(--text); text-align: left;
+    margin-bottom: 10px; font-weight: 600;
+  }
+  .s-blank {
+    display: inline-block;
+    min-width: 60px;
+    border-bottom: 3px solid var(--text-muted);
+    text-align: center; font-weight: 800;
+    vertical-align: bottom; margin: 0 2px;
+    transition: all 0.2s;
+  }
+  .s-blank.ok { color: var(--ok-text); border-color: var(--ok-border); }
+  .s-blank.bad { color: var(--bad-text); border-color: var(--bad-border); }
+
+  /* Hear button */
+  .hear-btn {
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px; font-weight: 700;
+    cursor: pointer; color: var(--text-muted);
+    transition: all 0.15s;
+  }
+  .hear-btn:active { background: #F0EFE8; }
+
+  /* Choices */
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .cb {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 8px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 20px; font-weight: 800;
+    cursor: pointer; text-align: center;
+    color: var(--text);
+    transition: all 0.12s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cb:active { transform: scale(0.96); }
+  .cb.ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+  .cb.bad { background: var(--bad-bg); color: var(--bad-text); border-color: var(--bad-border); }
+
+  /* Feedback */
+  .fb {
+    min-height: 36px; text-align: center;
+    font-size: 15px; font-weight: 700;
+    margin-bottom: 8px; color: var(--text-muted);
+    transition: color 0.2s;
+  }
+
+  /* Next button */
+  .nxt {
+    width: 100%; padding: 14px;
+    border-radius: var(--radius);
+    border: 2px solid var(--border);
+    background: var(--card);
+    font-family: 'Nunito', sans-serif;
+    font-size: 17px; font-weight: 800;
+    cursor: pointer; color: var(--text);
+    transition: all 0.15s;
+    letter-spacing: -0.3px;
+  }
+  .nxt:active { background: #F0EFE8; transform: scale(0.98); }
+
+  /* Result screen */
+  .result { text-align: center; padding: 24px 8px 8px; }
+  .result .big-emoji { font-size: 64px; line-height: 1; margin-bottom: 8px; }
+  .result .stars { font-size: 36px; margin: 6px 0; }
+  .result h2 { font-size: 24px; font-weight: 800; margin: 6px 0; letter-spacing: -0.5px; }
+  .result p { color: var(--text-muted); font-size: 15px; font-weight: 600; margin-bottom: 20px; }
+
+  /* Bounce animation for correct */
+  @keyframes bounce {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+  }
+  .bounce { animation: bounce 0.3s ease; }
+
+  /* Confetti dots */
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(80px) rotate(360deg); opacity: 0; }
+  }
+  .confetti-wrap { position: relative; height: 0; overflow: visible; }
+  .confetti-dot {
+    position: absolute; width: 8px; height: 8px; border-radius: 50%;
+    animation: fall 0.8s ease forwards;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="app-header">
+    <div class="app-title">Phonics <span>Fun</span> 🎓</div>
+    <div style="font-size:13px;font-weight:700;color:var(--text-muted)">Reading game</div>
+  </div>
+
+  <div class="level-bar" id="levelBar">
+    <button class="lvl-btn active-1" onclick="setLevel(1)" id="lvl1">Level 1<span class="sub">CVC words</span></button>
+    <button class="lvl-btn" onclick="setLevel(2)" id="lvl2">Level 2<span class="sub">Blends</span></button>
+    <button class="lvl-btn" onclick="setLevel(3)" id="lvl3">Level 3<span class="sub">Long vowels</span></button>
+  </div>
+
+  <div class="mode-tabs" id="modeTabs"></div>
+
+  <div class="score-bar">
+    <div class="sc">Stars<span id="scoreVal">0</span></div>
+    <div class="sc">Streak<span id="streakVal">0</span></div>
+    <div class="sc">Round<span id="roundVal">1/8</span></div>
+  </div>
+
+  <div class="prog"><div class="prog-fill fill-1" id="progFill" style="width:0%"></div></div>
+
+  <div id="gameArea"></div>
+</div>
+
+<script>
+var DATA = {
+  1: {
+    fillClass: 'fill-1', activeCls: 'active-1',
+    modes: {
+      'missing': {
+        label: 'Missing letter',
+        rounds: [
+          {emoji:'🐱',hint:'A pet that purrs',word:'cat',blank:0,choices:['c','d','b','p'],answer:'c'},
+          {emoji:'🐶',hint:"Man's best friend",word:'dog',blank:0,choices:['d','b','f','g'],answer:'d'},
+          {emoji:'☀️',hint:'Shines in the sky',word:'sun',blank:0,choices:['s','m','r','t'],answer:'s'},
+          {emoji:'🐝',hint:'Makes honey',word:'bug',blank:2,choices:['g','t','n','d'],answer:'g'},
+          {emoji:'🎩',hint:'Wear it on your head',word:'hat',blank:1,choices:['a','e','i','o'],answer:'a'},
+          {emoji:'🐷',hint:'Lives on a farm',word:'pig',blank:1,choices:['i','a','u','e'],answer:'i'},
+          {emoji:'🚌',hint:'Takes you to school',word:'bus',blank:1,choices:['u','a','o','e'],answer:'u'},
+          {emoji:'🐸',hint:'Hops and croaks',word:'frog',blank:2,choices:['o','a','u','e'],answer:'o'},
+        ]
+      },
+      'rhyme': {
+        label: 'Rhyming words',
+        rounds: [
+          {emoji:'🐱',hint:'Rhymes with CAT',anchor:'cat',choices:['hat','dog','sun','pin'],answer:'hat'},
+          {emoji:'🌙',hint:'Rhymes with BED',anchor:'bed',choices:['red','sun','cat','log'],answer:'red'},
+          {emoji:'🐝',hint:'Rhymes with BUG',anchor:'bug',choices:['rug','cat','pen','top'],answer:'rug'},
+          {emoji:'🎩',hint:'Rhymes with HAT',anchor:'hat',choices:['bat','dog','cup','red'],answer:'bat'},
+          {emoji:'🐷',hint:'Rhymes with PIG',anchor:'pig',choices:['big','sun','log','cup'],answer:'big'},
+          {emoji:'🚌',hint:'Rhymes with FUN',anchor:'fun',choices:['run','pig','cat','log'],answer:'run'},
+          {emoji:'🌊',hint:'Rhymes with WET',anchor:'wet',choices:['pet','sun','log','cat'],answer:'pet'},
+          {emoji:'🔴',hint:'Rhymes with RED',anchor:'red',choices:['bed','cat','log','pin'],answer:'bed'},
+        ]
+      }
+    }
+  },
+  2: {
+    fillClass: 'fill-2', activeCls: 'active-2',
+    modes: {
+      'blend': {
+        label: 'Starting blends',
+        rounds: [
+          {emoji:'🌳',hint:'Grows in the forest',prefix:'tr',suffix:'ee',choices:['tr','fl','gr','sl'],answer:'tr',full:'tree'},
+          {emoji:'🐸',hint:'Hops on lily pads',prefix:'fr',suffix:'og',choices:['fr','gr','dr','pr'],answer:'fr',full:'frog'},
+          {emoji:'⭐',hint:'Twinkles at night',prefix:'st',suffix:'ar',choices:['st','sp','sl','sc'],answer:'st',full:'star'},
+          {emoji:'🥛',hint:'You drink it cold',prefix:'dr',suffix:'ink',choices:['dr','gr','fr','tr'],answer:'dr',full:'drink'},
+          {emoji:'🌉',hint:'Connects two sides',prefix:'br',suffix:'idge',choices:['br','cr','dr','fr'],answer:'br',full:'bridge'},
+          {emoji:'🌱',hint:'Grows in the garden',prefix:'gr',suffix:'ass',choices:['gl','gr','cr','br'],answer:'gr',full:'grass'},
+          {emoji:'🛝',hint:'Fun at the park',prefix:'sl',suffix:'ide',choices:['sl','gl','bl','fl'],answer:'sl',full:'slide'},
+          {emoji:'⏰',hint:'Tells the time',prefix:'cl',suffix:'ock',choices:['cl','fl','bl','gl'],answer:'cl',full:'clock'},
+        ]
+      },
+      'digraph': {
+        label: 'Digraphs',
+        rounds: [
+          {emoji:'🐑',hint:'Goes baa',prefix:'sh',suffix:'eep',choices:['sh','ch','th','wh'],answer:'sh',full:'sheep'},
+          {emoji:'🐋',hint:'Biggest sea animal',prefix:'wh',suffix:'ale',choices:['wh','sh','ch','th'],answer:'wh',full:'whale'},
+          {emoji:'🧀',hint:'Goes on pizza',prefix:'ch',suffix:'eese',choices:['ch','sh','th','wh'],answer:'ch',full:'cheese'},
+          {emoji:'3️⃣',hint:'The number three',prefix:'th',suffix:'ree',choices:['th','sh','ch','wh'],answer:'th',full:'three'},
+          {emoji:'🚢',hint:'Sails the sea',prefix:'sh',suffix:'ip',choices:['sh','ch','th','ph'],answer:'sh',full:'ship'},
+          {emoji:'🏃',hint:'Move fast',prefix:'ch',suffix:'ase',choices:['ch','sh','th','wh'],answer:'ch',full:'chase'},
+          {emoji:'🌿',hint:'Prickly plant',prefix:'th',suffix:'istle',choices:['th','sh','ch','wh'],answer:'th',full:'thistle'},
+          {emoji:'🐚',hint:'Found at the beach',prefix:'sh',suffix:'ell',choices:['sh','ch','th','wh'],answer:'sh',full:'shell'},
+        ]
+      }
+    }
+  },
+  3: {
+    fillClass: 'fill-3', activeCls: 'active-3',
+    modes: {
+      'vowel': {
+        label: 'Long vowels',
+        rounds: [
+          {emoji:'🎂',hint:'Birthday treat',display:['c','?','k','e'],blank:1,choices:['a','ai','ay','ea'],answer:'a',full:'cake'},
+          {emoji:'🦷',hint:'You brush these',display:['t','?','t','h'],blank:1,choices:['ee','ea','ie','oa'],answer:'ee',full:'teeth'},
+          {emoji:'🌈',hint:'After the rain',display:['r','?','n'],blank:1,choices:['ai','ay','ea','oa'],answer:'ai',full:'rain'},
+          {emoji:'🛣️',hint:'Cars drive on it',display:['r','?','d'],blank:1,choices:['oa','ai','ee','ie'],answer:'oa',full:'road'},
+          {emoji:'🌊',hint:'Fish swim in it',display:['s','?'],blank:1,choices:['ea','ai','oa','ee'],answer:'ea',full:'sea'},
+          {emoji:'⭐',hint:'Twinkles above',display:['s','k','?'],blank:2,choices:['y','ay','ey','ie'],answer:'y',full:'sky'},
+          {emoji:'🌙',hint:'Opposite of day',display:['n','?','h','t'],blank:1,choices:['ig','ai','oa','ee'],answer:'ig',full:'night'},
+          {emoji:'☁️',hint:'Floats in the sky',display:['c','l','?','d'],blank:2,choices:['ou','ai','ee','oa'],answer:'ou',full:'cloud'},
+        ]
+      },
+      'story': {
+        label: 'Story fill-in',
+        rounds: [
+          {emoji:'🐻',hint:'Help finish the bear story!',story:'The big bear sat on a [___]. It was very [___] outside.',blanks:['log','cold'],allChoices:[['log','rug','mat','cap'],['cold','bold','mold','told']],answers:['log','cold']},
+          {emoji:'🌧️',hint:'A rainy day story',story:'The [___] fell from the sky. Sam put on his [___] coat.',blanks:['rain','warm'],allChoices:[['rain','main','pain','gain'],['warm','worm','word','ward']],answers:['rain','warm']},
+          {emoji:'🐝',hint:'Follow the busy bee!',story:'The bee flew to a [___]. It made sweet [___] all day.',blanks:['flower','honey'],allChoices:[['flower','power','tower','bower'],['honey','money','funny','sunny']],answers:['flower','honey']},
+          {emoji:'🚀',hint:'A space adventure!',story:'The [___] went up high. It flew past the [___] and the stars.',blanks:['rocket','moon'],allChoices:[['rocket','pocket','locket','socket'],['moon','noon','soon','boon']],answers:['rocket','moon']},
+          {emoji:'🐠',hint:'Under the ocean!',story:'The fish swam in the [___] sea. It found a shiny [___] shell.',blanks:['deep','pink'],allChoices:[['deep','keep','seep','beep'],['pink','rink','link','sink']],answers:['deep','pink']},
+          {emoji:'🌻',hint:'Garden time!',story:'The tall [___] grew in the sun. Its seeds were a [___] treat.',blanks:['flower','tasty'],allChoices:[['flower','tower','power','shower'],['tasty','pasty','hasty','nasty']],answers:['flower','tasty']},
+          {emoji:'🦊',hint:'A fox in the forest!',story:'The [___] ran through the wood. It found a [___] den to sleep in.',blanks:['fox','cozy'],allChoices:[['fox','box','ox','pox'],['cozy','rosy','nosy','posy']],answers:['fox','cozy']},
+          {emoji:'🏖️',hint:'A day at the beach!',story:'We played on the [___] beach. The [___] was warm on our feet.',blanks:['sandy','sand'],allChoices:[['sandy','handy','candy','dandy'],['sand','band','hand','land']],answers:['sandy','sand']},
+        ]
+      }
+    }
+  }
+};
+
+var level=1, mode='missing', rounds=[], roundIdx=0, score=0, streak=0, answered=false, storyBlankIdx=0;
+
+function shuffle(arr){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+  return a;
+}
+
+function setLevel(l){
+  level=l;
+  var modes=Object.keys(DATA[l].modes);
+  mode=modes[0];
+  document.querySelectorAll('.lvl-btn').forEach(function(b,i){
+    b.className='lvl-btn';
+    if(i+1===l) b.classList.add(DATA[l].activeCls);
+  });
+  document.getElementById('progFill').className='prog-fill '+DATA[l].fillClass;
+  renderModeTabs();
+  startGame();
+}
+
+function setMode(m){
+  mode=m;
+  document.querySelectorAll('.mt').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('mt-'+m).classList.add('active');
+  startGame();
+}
+
+function renderModeTabs(){
+  var modes=DATA[level].modes;
+  var keys=Object.keys(modes);
+  document.getElementById('modeTabs').innerHTML=keys.map(function(k){
+    return '<button class="mt'+(k===mode?' active':'')+'" id="mt-'+k+'" onclick="setMode(\''+k+'\')">'+modes[k].label+'</button>';
+  }).join('');
+}
+
+function startGame(){
+  rounds=shuffle(DATA[level].modes[mode].rounds.slice());
+  roundIdx=0;score=0;streak=0;answered=false;storyBlankIdx=0;
+  updateScores();renderRound();
+}
+
+function updateScores(){
+  document.getElementById('scoreVal').textContent=score;
+  document.getElementById('streakVal').textContent=streak;
+  document.getElementById('roundVal').textContent=(roundIdx+1)+'/'+rounds.length;
+  document.getElementById('progFill').style.width=Math.round(roundIdx/rounds.length*100)+'%';
+}
+
+function say(w){
+  if('speechSynthesis' in window){
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(w);
+    u.rate=0.8;u.pitch=1.1;
+    window.speechSynthesis.speak(u);
+  }
+}
+
+function renderRound(){
+  if(roundIdx>=rounds.length){showResult();return;}
+  var r=rounds[roundIdx];
+  answered=false;storyBlankIdx=0;
+  updateScores();
+  var html='';
+
+  if(mode==='missing'){
+    var letters=r.word.split('').map(function(l,i){
+      if(i===r.blank) return '<div class="lb" id="bb">?</div>';
+      return '<div class="lb">'+l+'</div>';
+    }).join('');
+    html='<div class="word-card">'
+      +'<div class="emoji">'+r.emoji+'</div>'
+      +'<div class="hint">'+r.hint+'</div>'
+      +'<div class="word-row">'+letters+'</div>'
+      +'<button class="hear-btn" onclick="say(\''+r.word+'\')">🔊 Hear the word</button>'
+      +'</div>'
+      +'<div class="fb" id="fb">Which letter is missing?</div>'
+      +'<div class="choices" id="ch">'+shuffle(r.choices).map(function(c){return '<button class="cb" onclick="ans(\''+c+'\',\''+r.answer+'\',this)">'+c+'</button>';}).join('')+'</div>'
+      +'<button class="nxt" id="nb" style="display:none" onclick="nextRound()">Next word →</button>';
+
+  } else if(mode==='rhyme'){
+    html='<div class="word-card">'
+      +'<div class="emoji">'+r.emoji+'</div>'
+      +'<div class="hint">'+r.hint+'</div>'
+      +'<div style="font-size:32px;font-weight:800;margin:8px 0;letter-spacing:-1px">'+r.anchor.toUpperCase()+'</div>'
+      +'<button class="hear-btn" onclick="say(\''+r.anchor+'\')">🔊 Hear it</button>'
+      +'</div>'
+      +'<div class="fb" id="fb">Pick the rhyming word!</div>'
+      +'<div class="choices" id="ch">'+shuffle(r.choices).map(function(c){return '<button class="cb" onclick="ans(\''+c+'\',\''+r.answer+'\',this)">'+c+'</button>';}).join('')+'</div>'
+      +'<button class="nxt" id="nb" style="display:none" onclick="nextRound()">Next word →</button>';
+
+  } else if(mode==='blend'||mode==='digraph'){
+    html='<div class="word-card">'
+      +'<div class="emoji">'+r.emoji+'</div>'
+      +'<div class="hint">'+r.hint+'</div>'
+      +'<div class="big-word"><span class="blank-part">___</span> '+r.suffix+'</div>'
+      +'<button class="hear-btn" onclick="say(\''+r.full+'\')">🔊 Hear the word</button>'
+      +'</div>'
+      +'<div class="fb" id="fb">Which blend starts this word?</div>'
+      +'<div class="choices" id="ch">'+shuffle(r.choices).map(function(c){return '<button class="cb" onclick="ans(\''+c+'\',\''+r.answer+'\',this)">'+c+'—</button>';}).join('')+'</div>'
+      +'<button class="nxt" id="nb" style="display:none" onclick="nextRound()">Next word →</button>';
+
+  } else if(mode==='vowel'){
+    var letters2=r.display.map(function(l,i){
+      if(i===r.blank) return '<div class="lb" id="bb">?</div>';
+      return '<div class="lb">'+l+'</div>';
+    }).join('');
+    html='<div class="word-card">'
+      +'<div class="emoji">'+r.emoji+'</div>'
+      +'<div class="hint">'+r.hint+'</div>'
+      +'<div class="word-row">'+letters2+'</div>'
+      +'<button class="hear-btn" onclick="say(\''+r.full+'\')">🔊 Hear the word</button>'
+      +'</div>'
+      +'<div class="fb" id="fb">Which vowel sound fits?</div>'
+      +'<div class="choices" id="ch">'+shuffle(r.choices).map(function(c){return '<button class="cb" onclick="ans(\''+c+'\',\''+r.answer+'\',this)">'+c+'</button>';}).join('')+'</div>'
+      +'<button class="nxt" id="nb" style="display:none" onclick="nextRound()">Next word →</button>';
+
+  } else if(mode==='story'){
+    renderStoryRound();
+    return;
+  }
+
+  document.getElementById('gameArea').innerHTML=html;
+}
+
+function renderStoryRound(){
+  var r=rounds[roundIdx];
+  var parts=r.story.split('[___]');
+  var storyHtml='<p class="story-text">';
+  parts.forEach(function(p,i){
+    storyHtml+=p;
+    if(i<r.blanks.length){
+      storyHtml+='<span class="s-blank" id="sb-'+i+'">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>';
+    }
+  });
+  storyHtml+='</p>';
+  var choices=shuffle(r.allChoices[storyBlankIdx].slice());
+  document.getElementById('gameArea').innerHTML=
+    '<div class="word-card">'
+    +'<div class="emoji">'+r.emoji+'</div>'
+    +'<div class="hint">'+r.hint+'</div>'
+    +storyHtml
+    +'<button class="hear-btn" onclick="sayStory()">🔊 Hear the story</button>'
+    +'</div>'
+    +'<div class="fb" id="fb">Fill in blank '+(storyBlankIdx+1)+' of '+r.blanks.length+'</div>'
+    +'<div class="choices" id="ch">'+choices.map(function(c){return '<button class="cb" onclick="ansStory(\''+c+'\',this)">'+c+'</button>';}).join('')+'</div>'
+    +'<button class="nxt" id="nb" style="display:none" onclick="nextRound()">Next story →</button>';
+}
+
+function sayStory(){
+  var r=rounds[roundIdx];
+  var idx=0;
+  var text=r.story.replace(/\[___\]/g,function(){return r.blanks[idx++]||'blank';});
+  say(text);
+}
+
+function ansStory(chosen,btn){
+  var r=rounds[roundIdx];
+  var correct=r.answers[storyBlankIdx];
+  var sb=document.getElementById('sb-'+storyBlankIdx);
+  if(chosen===correct){
+    btn.classList.add('ok');
+    if(sb){sb.textContent=chosen;sb.classList.add('ok');}
+    score+=(1+Math.min(streak,3));streak++;
+    storyBlankIdx++;
+    if(storyBlankIdx<r.blanks.length){
+      document.getElementById('fb').textContent='Great! Now fill in blank '+(storyBlankIdx+1)+' of '+r.blanks.length;
+      document.getElementById('fb').style.color='var(--ok-text)';
+      var nc=shuffle(r.allChoices[storyBlankIdx].slice());
+      document.getElementById('ch').innerHTML=nc.map(function(c){return '<button class="cb" onclick="ansStory(\''+c+'\',this)">'+c+'</button>';}).join('');
+      say(chosen);
+    } else {
+      var praise=['Brilliant! 🌟','Amazing! ⭐','Story complete! 🎉','Superstar! 🏆'][Math.floor(Math.random()*4)];
+      document.getElementById('fb').textContent=praise;
+      document.getElementById('fb').style.color='var(--ok-text)';
+      document.getElementById('ch').innerHTML='';
+      document.getElementById('nb').style.display='block';
+      sayStory();
+      confetti();
+    }
+  } else {
+    btn.classList.add('bad');streak=0;
+    document.getElementById('fb').textContent='Not quite — try "'+correct+'"';
+    document.getElementById('fb').style.color='var(--bad-text)';
+    document.querySelectorAll('#ch .cb').forEach(function(b){if(b.textContent===correct)b.classList.add('ok');});
+    document.getElementById('nb').style.display='block';
+  }
+  updateScores();
+}
+
+function ans(chosen,correct,btn){
+  if(answered)return;
+  answered=true;
+  var r=rounds[roundIdx];
+  if(chosen===correct){
+    btn.classList.add('ok');
+    var bb=document.getElementById('bb');
+    if(bb){bb.textContent=chosen;bb.classList.add('ok');bb.classList.add('bounce');}
+    score+=(1+Math.min(streak,3));streak++;
+    var praise=['Great job! 🌟','Fantastic! ⭐','You got it! 🎉','Brilliant! 🏆','Amazing! 🌈'][Math.floor(Math.random()*5)];
+    document.getElementById('fb').textContent=praise;
+    document.getElementById('fb').style.color='var(--ok-text)';
+    say(r.full||r.answer||r.word||r.anchor||'');
+    confetti();
+  } else {
+    btn.classList.add('bad');streak=0;
+    document.getElementById('fb').textContent='Not quite — the answer is "'+correct+'"';
+    document.getElementById('fb').style.color='var(--bad-text)';
+    document.querySelectorAll('#ch .cb').forEach(function(b){
+      var v=b.textContent.replace('—','').trim();
+      if(v===correct)b.classList.add('ok');
+    });
+  }
+  updateScores();
+  document.getElementById('nb').style.display='block';
+}
+
+function nextRound(){
+  roundIdx++;answered=false;storyBlankIdx=0;
+  renderRound();
+}
+
+function confetti(){
+  var colors=['#1D9E75','#378ADD','#D85A30','#BA7517','#D4537E'];
+  var wrap=document.createElement('div');
+  wrap.className='confetti-wrap';
+  document.getElementById('gameArea').prepend(wrap);
+  for(var i=0;i<10;i++){
+    var d=document.createElement('div');
+    d.className='confetti-dot';
+    d.style.left=Math.round(Math.random()*100)+'%';
+    d.style.background=colors[Math.floor(Math.random()*colors.length)];
+    d.style.animationDelay=(Math.random()*0.3)+'s';
+    wrap.appendChild(d);
+  }
+  setTimeout(function(){wrap.remove();},1200);
+}
+
+function showResult(){
+  document.getElementById('progFill').style.width='100%';
+  var total=rounds.length;
+  var stars=score>=total*3?'⭐⭐⭐':score>=total*2?'⭐⭐':'⭐';
+  var msg=score>=total*3?'Superstar reader!':score>=total*2?'Great work!':'Keep practising!';
+  document.getElementById('gameArea').innerHTML=
+    '<div class="result">'
+    +'<div class="big-emoji">🎉</div>'
+    +'<div class="stars">'+stars+'</div>'
+    +'<h2>'+msg+'</h2>'
+    +'<p>You scored '+score+' points across '+total+' words.</p>'
+    +'<button class="nxt" onclick="startGame()">Play again →</button>'
+    +'</div>';
+}
+
+setLevel(1);
+renderModeTabs();
+startGame();
+</script>
+</body>
+</html>
